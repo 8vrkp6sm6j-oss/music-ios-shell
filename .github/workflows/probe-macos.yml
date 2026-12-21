@@ -1,0 +1,16 @@
+name: probe-macos
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: macos-latest
+    steps:
+      - name: Toolchain versions
+        run: |
+          echo "== xcodebuild =="; xcodebuild -version
+          echo "== swift =="; swift --version
+          echo "== iphoneos SDK =="; xcrun --sdk iphoneos --show-sdk-path
+          echo "== SDK platforms =="; xcodebuild -showsdks | grep iphoneos
+          echo "== codesign =="; which codesign
+          echo "== SwiftUI framework =="; ls "$(xcrun --sdk iphoneos --show-sdk-path)/System/Library/Frameworks/SwiftUI.framework" | head
+          echo "== SPM =="; swift package --version
