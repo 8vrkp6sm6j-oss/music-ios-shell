@@ -1,0 +1,7 @@
+# Build artifacts
+Payload/
+build/
+*.ipa
+*.app
+.DS_Store
+node_modules/

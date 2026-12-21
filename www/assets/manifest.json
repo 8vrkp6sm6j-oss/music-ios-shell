@@ -1,0 +1,31 @@
+{
+  "name": "音乐播放器",
+  "short_name": "音乐播放器",
+  "start_url": "https://4mqqcg2yvrbug.doubao.link/app/app_17m3nhy64mx/",
+  "scope": "https://4mqqcg2yvrbug.doubao.link/app/app_17m3nhy64mx/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a1730",
+  "theme_color": "#0a1730",
+  "icons": [
+    {
+      "src": "https://4mqqcg2yvrbug.doubao.link/app/app_17m3nhy64mx/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://4mqqcg2yvrbug.doubao.link/app/app_17m3nhy64mx/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://4mqqcg2yvrbug.doubao.link/app/app_17m3nhy64mx/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "/app/app_17m3nhy64mx/"
+}
