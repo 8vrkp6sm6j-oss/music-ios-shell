@@ -3,13 +3,21 @@ name: build-voice
 on:
   workflow_dispatch:
 
+concurrency:
+  group: build-voice
+  cancel-in-progress: false
+
 jobs:
   build:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-13, macos-15]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Toolchain versions
+      - name: Toolchain versions (${{ matrix.os }})
         run: |
           xcodebuild -version
           swift --version
