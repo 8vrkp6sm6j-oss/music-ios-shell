@@ -1,0 +1,31 @@
+name: build-native
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: build-native
+  cancel-in-progress: false
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build pure Swift native IPA (${{ matrix.os }})
+        working-directory: music-native
+        run: bash scripts/build-native.sh
+
+      - name: Upload native IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: music-native-ipa
+          path: music-native/music-native.ipa
+          retention-days: 30
