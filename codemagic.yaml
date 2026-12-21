@@ -1,0 +1,12 @@
+workflows:
+  ios-shell:
+    name: Music Player Native Shell
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Build ad-hoc signed IPA
+        script: bash scripts/build.sh
+    artifacts:
+      - music-shell.ipa
