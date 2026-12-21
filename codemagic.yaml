@@ -10,3 +10,27 @@ workflows:
         script: bash scripts/build.sh
     artifacts:
       - music-shell.ipa
+
+  ios-native:
+    name: Pure Swift Native Player
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Build native player IPA
+        script: cd music-native && bash scripts/build-native.sh
+    artifacts:
+      - music-native/music-native.ipa
+
+  ios-voice:
+    name: Voice Clone Skeleton
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Build voice app IPA
+        script: cd voice-app && bash scripts/build-voice.sh
+    artifacts:
+      - voice-app/voice-ipa.ipa

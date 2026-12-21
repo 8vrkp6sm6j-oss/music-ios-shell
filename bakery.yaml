@@ -1,0 +1,30 @@
+# BuildBakery 配方：免费档 500 Mac 分钟/月，免卡。
+# 接入：buildbakery.com 邮箱注册 → 连接 GitHub 仓库 → 推送即按本配方构建。
+# 每个 workflow 对应一个 iOS 产物，steps 为 shell 脚本，可直接复用现有编译脚本。
+workflows:
+  native:
+    platform: ios
+    xcode: "26"
+    steps:
+      - name: Build pure Swift native player IPA
+        script: cd music-native && bash scripts/build-native.sh
+    artifacts:
+      - music-native/music-native.ipa
+
+  shell:
+    platform: ios
+    xcode: "26"
+    steps:
+      - name: Build native-shell IPA
+        script: bash scripts/build.sh
+    artifacts:
+      - music-shell.ipa
+
+  voice:
+    platform: ios
+    xcode: "26"
+    steps:
+      - name: Build voice clone skeleton IPA
+        script: cd voice-app && bash scripts/build-voice.sh
+    artifacts:
+      - voice-app/voice-ipa.ipa
