@@ -6448,18 +6448,12 @@ renderColorChips();
   if(el.checked) startAutoBg();
 })();
 
-/* 刷新按钮：壳内 file:// 包内文件无缓存问题，直接 reload；线上 https 版才带时间戳绕缓存。
-   壳内主动 reload 会触发网页存储回收导致本地歌丢失，因此壳内隐藏该按钮，改为重装覆盖包更新 */
+/* 刷新按钮：壳内 file:// 直接 reload；线上 https 版带时间戳绕缓存 */
 (function(){
   var btn = document.getElementById("reloadPage");
-  var note = document.getElementById("updateNote");
-  if(location.protocol === "file:"){
-    if(btn) btn.style.display = "none";
-    if(note) note.style.display = "block";
-    return;
-  }
   if(!btn) return;
   btn.addEventListener("click", function(){
+    if(location.protocol === "file:"){ location.reload(); return; }
     try{
       var u = location.pathname + "?r=" + Date.now();
       location.replace(u);
