@@ -5,13 +5,21 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: build-ios-shell
+  cancel-in-progress: false
+
 jobs:
   build:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-13, macos-14]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build ad-hoc IPA
+      - name: Build ad-hoc IPA (${{ matrix.os }})
         run: bash scripts/build.sh
 
       - name: Upload IPA artifact
