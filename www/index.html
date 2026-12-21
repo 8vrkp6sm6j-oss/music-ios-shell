@@ -2888,6 +2888,37 @@ async function opfsDelete(id){
     await dir.removeEntry(opfsSafeName(id));
   }catch(e){}
 }
+/* 原生壳文档目录桥梁：音频本体存进 App 沙盒 Documents/songs，刷新/重开后从这里回填；
+   非原生壳（浏览器/旧壳）appBridge.available=false，静默回退到 IDB/OPFS。 */
+function bridgeOK(){ return !!(window.appBridge && appBridge.available); }
+function bridgeBlobOf(item){
+  if(item.blob) return item.blob;
+  if(item.buf){ try{ return new Blob([item.buf], {type: item.mime || "audio/mpeg"}); }catch(e){} }
+  return null;
+}
+async function bridgeSave(item){
+  try{
+    if(!bridgeOK()) return false;
+    const blob = bridgeBlobOf(item); if(!blob) return false;
+    const meta = {name:item.name||"", artist:item.artist||"", mime:item.mime||blob.type||"audio/mpeg"};
+    const r = await appBridge.save(item.id, blob, meta);
+    return !!(r && r.ok);
+  }catch(e){ return false; }
+}
+async function bridgeLoadBlob(id){
+  try{
+    if(!bridgeOK()) return null;
+    const r = await appBridge.load(id);
+    if(!r || !r.ok || !r.data) return null;
+    const ab = appBridge.b64ToAb(r.data);
+    if(!ab || ab.byteLength < 20000) return null;
+    const blob = new Blob([ab], {type: r.mime || "audio/mpeg"});
+    return {blob:blob, meta:r};
+  }catch(e){ return null; }
+}
+function bridgeRemove(id){
+  try{ if(bridgeOK()) appBridge.remove(id); }catch(e){}
+}
 /* 列出 OPFS songs 目录下所有文件名（用于孤儿文件兜底回填），带超时避免遍历卡死；错误向上抛出由调用方兜底 */
 async function opfsList(){
   const names = [];
@@ -2918,6 +2949,7 @@ async function dbSaveItem(item){
       await dbPut(rec);
       lcCachePut(rec.id, item.blob);
       await opfsPut(rec.id, buf);   // 等待 OPFS 写完，避免没写完就被重载中断
+      await bridgeSave(rec);         // 原生壳：同时存进文档目录保险柜
       return true;
     }
   }catch(e){
@@ -2930,6 +2962,7 @@ async function dbSaveItem(item){
       lcCachePut(rec.id, b);
       const ab = await b.arrayBuffer();
       await opfsPut(rec.id, ab);   // 小文件同样等待写完
+      await bridgeSave(rec);       // 原生壳：同时存进文档目录保险柜
     }
   }catch(e){}
   return true;
@@ -3022,13 +3055,18 @@ async function restoreFromLocalCache(){
   if(!miss.length) return;
   let ok = 0;
   for(const x of miss){
-    let b = await lcCacheGet(x.id);
+    let b = null, meta = null;
+    const br = await bridgeLoadBlob(x.id);          // 优先：原生文档目录保险柜
+    if(br){ b = br.blob; meta = br.meta; }
+    if(!b) b = await lcCacheGet(x.id);
     if(!b){
       const ab = await opfsGet(x.id);
       if(ab) b = new Blob([ab], {type: x.mime || "audio/mpeg"});
     }
     if(b){
       x.blob = b; x.buf = null; x.mime = b.type || "audio/mpeg";
+      if(meta && meta.name && !x.name) x.name = meta.name;
+      if(meta && meta.artist && !x.artist) x.artist = meta.artist;
       x.url = URL.createObjectURL(b); x.missing = false;
       await dbSaveItem(x);
       ok++;
@@ -3066,6 +3104,32 @@ async function restoreFromOpfs(){
     locals.unshift(item); have.add(id);
     await dbSaveItem(item); ok++;
   }
+  // 兜底：原生文档目录里有、本机库缺失的孤儿条目，按桥文件重建
+  try{
+    if(bridgeOK()){
+      const lr = await appBridge.list();
+      const bIds = (lr && lr.ok && lr.ids) || [];
+      for(const id of bIds){
+        if(!id || have.has(id)) continue;
+        const br = await bridgeLoadBlob(id);
+        if(!br) continue;
+        const meta = idx[id] || {};
+        const blob = br.blob, mime = br.meta.mime || meta.mime || "audio/mpeg";
+        const item = Object.assign({}, meta, {
+          id:id, tag:"local", blob:blob, buf:null, mime:mime,
+          missing:false, url:URL.createObjectURL(blob),
+          name:(br.meta.name||meta.name||"未命名歌曲"), artist:(br.meta.artist||meta.artist||""),
+          duration:meta.duration||0, cover:meta.cover||"",
+          onlineId:meta.onlineId||"", picId:meta.picId||"",
+          addedAt:meta.addedAt||Date.now(), size:meta.size||blob.size,
+          q:meta.q||"", qcls:meta.qcls||"", br:meta.br||0,
+          qtype:meta.qtype||"", qtext:meta.qtext||"", src:meta.src||"local"
+        });
+        locals.unshift(item); have.add(id);
+        await dbSaveItem(item); ok++;
+      }
+    }
+  }catch(e){}
   if(ok){ writeLocalIndex(); renderLocals(); }
 }
 
@@ -3334,6 +3398,7 @@ function removeLocal(id){
   dbDelete(id).then(function(){
     lcCacheDelete(id);
     opfsDelete(id);
+    bridgeRemove(id);
     const t = locals.find(function(x){ return x.id === id; });
     if(t) URL.revokeObjectURL(t.url);
     locals = locals.filter(function(x){ return x.id !== id; });
@@ -3746,6 +3811,7 @@ deleteBtn.onclick = function(){
     ids.forEach(function(id){
       lcCacheDelete(id);
       opfsDelete(id);
+      bridgeRemove(id);
       const t = locals.find(function(x){ return x.id === id; });
       if(t) URL.revokeObjectURL(t.url);
     });
@@ -3772,6 +3838,7 @@ function cleanGhosts(){
     dbDelete(id).catch(function(){});
     lcCacheDelete(id);
     opfsDelete(id);
+    bridgeRemove(id);
   });
   locals = locals.filter(function(x){ return !(x.missing && !isSbBacked(x.id)); });
   writeLocalIndex();
