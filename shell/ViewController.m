@@ -31,6 +31,11 @@
     WKWebViewConfiguration *config = [[WKWebViewConfiguration alloc] init];
     config.allowsInlineMediaPlayback = YES;
 
+    WKPreferences *prefs = [[WKPreferences alloc] init];
+    prefs.javaScriptEnabled = YES;
+    prefs.javaScriptCanOpenWindowsAutomatically = YES;
+    config.preferences = prefs;
+
     WKUserContentController *uc = [[WKUserContentController alloc] init];
     [uc addScriptMessageHandler:self name:@"appBridge"];
     config.userContentController = uc;
@@ -54,6 +59,10 @@
     }
     NSURL *wwwFolder = [entryURL URLByDeletingLastPathComponent];
     [self.webView loadFileURL:entryURL allowingReadAccessToURL:wwwFolder];
+}
+
+- (void)webView:(WKWebView *)webView decidePolicyForNavigationAction:(WKNavigationAction *)navigationAction decisionHandler:(void (^)(WKNavigationActionPolicy))decisionHandler {
+    decisionHandler(WKNavigationActionPolicyAllow);
 }
 
 #pragma mark - Sandbox songs directory
