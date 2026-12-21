@@ -1,0 +1,27 @@
+name: build-voice
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain versions
+        run: |
+          xcodebuild -version
+          swift --version
+          xcrun --sdk iphoneos --show-sdk-path
+
+      - name: Build voice app IPA
+        working-directory: voice-app
+        run: bash scripts/build-voice.sh
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: voice-ipa
+          path: voice-app/voice-ipa.ipa
+          retention-days: 30
