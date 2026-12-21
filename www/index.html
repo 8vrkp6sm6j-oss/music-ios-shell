@@ -7,7 +7,7 @@
 <meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="pragma" content="no-cache">
 <script src="bridge.js"></script>
-<script>window.APP_VER = "1.144";
+<script>window.APP_VER = "1.145";
 window.__errs=[];
 window.addEventListener("error",function(e){ try{window.__errs.push("ERR:"+(e.message||""));}catch(_){} });
 window.addEventListener("unhandledrejection",function(e){ try{window.__errs.push("REJ:"+(e.reason&&e.reason.message||e.reason||""));}catch(_){} });
@@ -387,6 +387,7 @@ body.sheet-dragging .sheet{transition:none;}
 .sz{flex:0 0 auto;font-size:10px;color:var(--sub);font-variant-numeric:tabular-nums;letter-spacing:.2px;}
 .saved{flex:0 0 auto;font-size:10px;font-weight:700;color:#6ee7b7;border:1px solid rgba(110,231,183,.45);border-radius:6px;padding:1px 6px;letter-spacing:.3px;}
 .sb-tag{flex:0 0 auto;font-size:10px;font-weight:700;color:#67e8f9;border:1px solid rgba(103,232,249,.45);border-radius:6px;padding:1px 6px;letter-spacing:.3px;}
+.rename-edit{flex:0 0 auto;font-size:11px;color:var(--sub);padding:0 4px;cursor:pointer;}
 .song.playing .name{color:#c4b5fd;}
 .sub{font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .song .sub.saved-sub{color:#4ade80 !important;font-weight:700;}
@@ -940,6 +941,19 @@ iframe.miaoda-html-comment,iframe[id*="comment"],iframe[src*="comment.doubao"],
     <div class="dialog-foot">
       <button class="btn-ghost" id="pasteCancel">取消</button>
       <button class="btn-primary" id="pasteConfirm">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 重命名本地歌曲 ===== -->
+<div class="mask" id="renameMask">
+  <div class="dialog">
+    <h3>重命名歌曲</h3>
+    <div class="desc">给这首歌改个名字（只改本机显示名，不影响音频文件）。</div>
+    <input type="text" id="renameInput" placeholder="歌曲名称" autocomplete="off" spellcheck="false">
+    <div class="dialog-foot">
+      <button class="btn-ghost" id="renameCancel">取消</button>
+      <button class="btn-primary" id="renameConfirm">保存</button>
     </div>
   </div>
 </div>
@@ -3013,10 +3027,12 @@ async function loadLocals(){
   rows.sort(function(a, b){ return (b.addedAt || 0) - (a.addedAt || 0); });
   // 清掉旧版本遗留的「未下载在线记录」：没有文件的在线条目不进本地，并从库里删掉
   rows.forEach(function(r){
+    if(r.id === DEVID_REC) return;
     const hasBlob = !!(r.blob || r.buf);
     if(r.tag === "online" && !hasBlob) dbDelete(r.id).catch(function(){});
   });
   const keepRows = rows.filter(function(r){
+    if(r.id === DEVID_REC) return false;
     const hasBlob = !!(r.blob || r.buf);
     return !(r.tag === "online" && !hasBlob);
   });
@@ -3211,6 +3227,13 @@ function renderLocals(){
     name.className = "name";
     name.innerText = item.name;
     nameLine.appendChild(name);
+    if(item.tag !== "online"){
+      const edit = document.createElement("span");
+      edit.className = "rename-edit";
+      edit.innerText = "✎";
+      edit.onclick = function(ev){ ev.stopPropagation(); ev.preventDefault(); openRenameDialog(item); };
+      nameLine.appendChild(edit);
+    }
     const localSrcMap = { relay:["臻音",""], qq:["酷我","qq"], vk:["QQ音乐","vk"], ne:["网易云",""], ow:["聚合","vk"] };
     if(item.src && localSrcMap[item.src]){
       const [slbl, scls] = localSrcMap[item.src];
@@ -4050,13 +4073,30 @@ backupExportBtn.onclick = function(){ exportBackup(); };
 
 /* ================= 云端自动备份（走后端代理，密钥不进前端） ================= */
 const LS_SB_DEV = "sbDeviceId";
+const DEVID_REC = "__sb_devid__";
+const DEVID_RE = /^dev_[A-Za-z0-9_-]{6,40}$/;
 function sbDeviceId(){
   let d = localStorage.getItem(LS_SB_DEV) || "";
-  if(!/^dev_[A-Za-z0-9_-]{6,40}$/.test(d)){
+  if(!DEVID_RE.test(d)){
     d = "dev_" + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
     try{ localStorage.setItem(LS_SB_DEV, d); }catch(e){}
   }
   return d;
+}
+/* 设备码兜底持久化：LS 被壳回收后，从 IDB 找回旧码，避免旧云端备份目录失联 */
+async function dbSaveDevid(code){
+  try{ await dbPut({id:DEVID_REC, code:code}); }catch(e){}
+}
+async function dbGetDevid(){
+  try{ const rows = await dbAll(); const r = rows.find(function(x){return x.id===DEVID_REC;}); return r && r.code || ""; }catch(e){ return ""; }
+}
+async function ensureDevidPersisted(){
+  let ls = ""; try{ ls = localStorage.getItem(LS_SB_DEV)||""; }catch(e){}
+  const old = await dbGetDevid();
+  if(!DEVID_RE.test(ls) && DEVID_RE.test(old)){
+    try{ localStorage.setItem(LS_SB_DEV, old); }catch(e){}
+  }
+  await dbSaveDevid(sbDeviceId());
 }
 
 /* ===== 恢复码：查看 / 绑定（码即云端目录标识，跨设备输同一串码即可恢复） ===== */
@@ -4101,6 +4141,30 @@ codeConfirm.onclick = function(){
   sbSyncBackedMarks();
   sbRestoreIfNeeded();
   sbAutoRestoreMissing();
+};
+
+/* ===== 重命名本地歌曲 ===== */
+const renameMask = $("renameMask"), renameInput = $("renameInput"),
+  renameConfirm = $("renameConfirm"), renameCancel = $("renameCancel");
+let renameTarget = null;
+function openRenameDialog(item){
+  renameTarget = item;
+  renameInput.value = item.name || "";
+  renameMask.classList.add("open");
+  setTimeout(function(){ renameInput.focus(); }, 120);
+}
+renameCancel.onclick = function(){ renameMask.classList.remove("open"); renameTarget = null; };
+renameMask.addEventListener("click", function(e){ if(e.target === renameMask){ renameMask.classList.remove("open"); renameTarget = null; } });
+renameConfirm.onclick = function(){
+  if(!renameTarget) return;
+  const name = (renameInput.value || "").trim();
+  if(!name){ showOk("名字不能为空"); return; }
+  renameTarget.name = name;
+  dbSaveItem(renameTarget).then(function(){
+    writeLocalIndex(); renderLocals(); sbBackupOne(renameTarget);
+    renameMask.classList.remove("open"); renameTarget = null;
+    showOk("已改名");
+  }).catch(function(){ showOk("保存失败，可能存储空间不足"); });
 };
 /* 已成功上云的歌曲 id 集合（本地记住，刷新后仍显示"已备份"） */
 const LS_SB_BACK = "sbBackedUp";
@@ -4322,7 +4386,6 @@ function setCloudStatus(msg){
 }
 /* 启动：本地库被清空时，从云端清单拉回重建 */
 async function sbRestoreIfNeeded(){
-  if(!netOn()) return;
   const songs = await sbRestoreCandidates();
   if(!songs.length) return;
   setCloudStatus("正在从云端恢复 " + songs.length + " 首…");
@@ -4336,7 +4399,6 @@ async function sbRestoreIfNeeded(){
 }
 /* 启动后：本机部分文件被清、但云端有备份的，逐首自动补回 */
 async function sbAutoRestoreMissing(){
-  if(!netOn()) return;
   // 云端清单 ∪ 桶目录全集；本机已有的完好条目由 sbRestoreItems 内部跳过，不在 locals 里的孤儿也一并补回
   const songs = await sbRestoreCandidates();
   if(!songs.length) return;
@@ -4346,7 +4408,6 @@ async function sbAutoRestoreMissing(){
 }
 /* 启动：用云端清单补齐"已备份"标记（本地标记被清时也能恢复显示） */
 async function sbSyncBackedMarks(){
-  if(!netOn()) return;
   let songs;
   try{ songs = await sbLoadManifest(); }catch(e){ return; }
   if(!songs || !songs.length) return;
@@ -6550,6 +6611,7 @@ applyOnlineState();
 // 本地列表 → 缓存/OPFS 找回 → OPFS 孤儿回填 → 云端回补，串行执行；整体兜底，避免存储异常打断初始化
 (async function(){
   try{
+    await ensureDevidPersisted();
     await loadLocals();
     await restoreFromLocalCache();
     await restoreFromOpfs();
