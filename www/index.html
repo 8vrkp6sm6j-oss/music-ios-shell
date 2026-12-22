@@ -7,7 +7,7 @@
 <meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="pragma" content="no-cache">
 <script src="bridge.js"></script>
-<script>window.APP_VER = "1.145";
+<script>window.APP_VER = "1.161";
 window.__errs=[];
 window.addEventListener("error",function(e){ try{window.__errs.push("ERR:"+(e.message||""));}catch(_){} });
 window.addEventListener("unhandledrejection",function(e){ try{window.__errs.push("REJ:"+(e.reason&&e.reason.message||e.reason||""));}catch(_){} });
@@ -27,10 +27,11 @@ window.addEventListener("unhandledrejection",function(e){ try{window.__errs.push
 <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;outline:none;}
-html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;touch-action:manipulation;}
+html,body{-webkit-user-select:none;user-select:none;-webkit-user-drag:none;touch-action:manipulation;}
 ::selection{background:transparent;color:inherit;}
 ::-moz-selection{background:transparent;color:inherit;}
-button,a,input,textarea,img{-webkit-touch-callout:none;-webkit-appearance:none;appearance:none;outline:none;box-shadow:none;}
+button,a,img{-webkit-touch-callout:none;-webkit-appearance:none;appearance:none;outline:none;box-shadow:none;}
+input[type="text"],input[type="search"],input[type="url"],input[type="number"],input[type="password"],textarea{-webkit-touch-callout:default;-webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:auto;}
 .bg-grid,.bg-thumb{touch-action:manipulation;-webkit-user-select:none;user-select:none;}
 :root{
   --sat:max(env(safe-area-inset-top, 0px), 0px);
@@ -115,10 +116,10 @@ body.local-collapsed #localList,body.local-collapsed #localEmpty{display:none !i
 body.local-collapsed #localArrow{transform:rotate(-90deg);}
 
 /* ===== 三页：在线 / 本地 / 设置 ===== */
-#settingsPage{display:none;flex-direction:column;height:100%;overflow:hidden;background:#0a1730;}
-body.page-settings{overflow:hidden;background:#0a1730 !important;}
+#settingsPage{display:none;background:#0a1730;}
+body.page-settings{background:#0a1730 !important;}
 body.page-settings.has-bg{background-color:#0a1730 !important;background-image:none !important;}
-body.page-settings #settingsPage{display:flex;}
+body.page-settings #settingsPage{display:block;}
 body.has-bg #settingsPage{background:#0a1730 !important;}
 body.page-settings #bgLayer{opacity:0;}
 body.page-settings .topbar{background:#0a1730 !important;}
@@ -137,13 +138,17 @@ body.page-local #localHead{position:fixed;left:calc(14px + var(--sal,0px));right
 .set-head{display:flex;align-items:center;gap:10px;padding:calc(14px + var(--sat, 0px)) 16px 12px;flex:0 0 auto;}
 .set-head .back{flex:0 0 auto;width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:#e9e9f2;font-size:18px;}
 .set-head .t{font-size:17px;font-weight:700;}
-.set-body{flex:1;overflow:hidden;padding:16px 16px 24px;}
+.set-body{padding:16px 16px 24px;}
+.set-ver{display:block;text-align:center;font-size:13px;font-weight:600;color:var(--sub);letter-spacing:.5px;margin:2px 0 4px;}
 .set-section{margin-top:18px;}
 .set-section h4{font-size:12.5px;color:var(--sub);margin:0 0 6px;letter-spacing:.5px;}
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);}
 .set-row .lab{font-size:15px;color:var(--text);}
 .set-row .desc{font-size:12px;color:var(--sub);margin-top:2px;}
 .set-tool{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;}
+#settingsPage .set-section{margin-top:14px;}
+#settingsPage .set-tool{margin-top:10px;gap:8px;}
+#settingsPage .set-tool .tool-btn{flex:1 1 auto;min-width:0;height:40px;padding:0 10px;font-size:13.5px;white-space:nowrap;}
 .icon-btn{flex:0 0 auto;width:38px;height:38px;border-radius:19px;background:var(--card);border:1px solid var(--line);color:#e9e9f2;font-size:16px;display:flex;align-items:center;justify-content:center;}
 /* 独立搜索页（点放大镜新开一页） */
 #pageSearch{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column;padding:calc(12px + var(--sat, 0px)) 14px 24px;overflow-y:auto;-webkit-overflow-scrolling:touch;}
@@ -166,7 +171,10 @@ body.hist-collapsed #histArrow{transform:rotate(-90deg);}
 #tabbar .tab{flex:1;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;color:#8b8b98;font-size:12.5px;background:transparent;border:none;padding:6px 4px;border-radius:12px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
 #tabbar .tab .ic{font-size:13px;line-height:1;pointer-events:none;}
 #tabbar .tab.on{color:#c084fc;background:rgba(139,92,246,.16);}
-button{cursor:pointer;touch-action:manipulation;}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.btn-primary,.btn-ghost,.pill-btn,.tool-btn{transition:transform .1s ease,background-color .15s ease,opacity .12s ease;}
+.btn-primary:active,.btn-ghost:active,.pill-btn:active,.tool-btn:active{transform:scale(.96);}
+.btn-primary:disabled:active,.btn-ghost:disabled:active,.pill-btn:disabled:active{transform:none;}
 .player{bottom:0 !important;}
 
 /* 开关通用 */
@@ -522,6 +530,37 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 .btn-ghost{background:rgba(255,255,255,.08);color:#d8d8e2;border:1px solid var(--line);}
 .status{font-size:13px;color:#a5b4fc;margin-bottom:12px;line-height:1.6;}
 
+/* ===== 视频去水印 ===== */
+#wmMask{padding:0;align-items:flex-start;}
+#wmMask .wm-panel{width:100%;max-width:430px;margin-top:calc(56px + env(safe-area-inset-top));max-height:86vh;border-radius:0 0 20px 20px;background:#17171f;border:1px solid var(--line);border-top:none;display:flex;flex-direction:column;}
+.wm-head{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);}
+.wm-head .t{flex:1;font-size:16px;font-weight:600;}
+.wm-body{padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.wm-stage{position:relative;width:100%;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:9/16;}
+.wm-stage video{width:100%;height:100%;object-fit:contain;}
+.wm-box{position:absolute;border:1.5px dashed #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.12);touch-action:none;display:none;}
+.wm-box.on{display:block;}
+.wm-box .grip{position:absolute;right:-8px;bottom:-8px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.5);}
+.wm-row{display:flex;align-items:center;gap:10px;margin-top:12px;}
+.wm-row label{flex:0 0 56px;font-size:13px;color:var(--sub);}
+.wm-row input[type=range]{flex:1;}
+.wm-row .val{flex:0 0 38px;text-align:right;font-size:12px;color:var(--sub);}
+.wm-seg{display:flex;gap:8px;margin-top:14px;}
+.wm-seg button{flex:1;height:38px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#d8d8e2;font-size:13.5px;}
+.wm-seg button.active{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff;font-weight:600;}
+.wm-opts{margin-top:12px;display:none;}
+.wm-opts.on{display:block;}
+.wm-btns{display:flex;gap:8px;margin-top:16px;}
+.wm-btns .btn-primary,.wm-btns .btn-ghost{flex:1;height:44px;border-radius:12px;border:none;font-size:15px;}
+.wm-tip{font-size:12px;color:var(--sub);line-height:1.7;margin-top:10px;}
+.wm-link{display:flex;gap:8px;margin-bottom:12px;}
+.wm-link input{flex:1;min-width:0;height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);font-size:14px;outline:none;}
+.wm-link button{flex:0 0 auto;height:42px;padding:0 12px;border-radius:12px;border:none;font-size:13px;font-weight:600;}
+.wm-link #wmParse{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;}
+.wm-link button:active{opacity:.85;}
+.wm-openrow{margin:-4px 0 12px;}
+.wm-openrow button{width:100%;height:36px;border-radius:11px;border:1px dashed var(--line);background:rgba(255,255,255,.05);color:var(--sub);font-size:12.5px;}
+
 /* ===== 站点 ===== */
 .ai-config{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);}
 .ai-config input{height:38px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);font-size:13px;outline:none;}
@@ -730,6 +769,7 @@ iframe.miaoda-html-comment,iframe[id*="comment"],iframe[src*="comment.doubao"],
       <div class="set-tool">
         <button class="tool-btn" id="importBtn"><span>导入歌曲 / 备份</span></button>
         <input type="file" id="importInput" multiple>
+        <button class="tool-btn" id="wmBtn"><span>视频去水印</span></button>
       </div>
     </section>
 
@@ -737,20 +777,15 @@ iframe.miaoda-html-comment,iframe[id*="comment"],iframe[src*="comment.doubao"],
       <h4>备份与恢复</h4>
       <div class="set-tool">
         <button class="tool-btn" id="backupExportBtn"><span>导出备份</span></button>
-      </div>
-      <div class="set-tool" style="margin-top:10px;">
         <button class="tool-btn" id="cloudSyncBtn"><span>一键同步到云端</span></button>
       </div>
-      <div class="set-tool" style="margin-top:10px;">
+      <div class="set-tool">
         <button class="tool-btn" id="codeShowBtn"><span>我的恢复码</span></button>
         <button class="tool-btn" id="codeBindBtn"><span>输入恢复码</span></button>
-      </div>
-      <div class="set-tool" style="margin-top:10px;">
-        <button class="tool-btn" id="cleanGhostBtn"><span>清理无效歌曲（无文件且未备份）</span></button>
+        <button class="tool-btn" id="cleanGhostBtn"><span>清理无效歌曲</span></button>
       </div>
       <div class="desc" id="cloudStatus" style="font-size:12px;color:var(--sub);margin-top:8px;line-height:1.6;">云端备份：下载的歌自动存到云端，更新版本后自动拉回</div>
-      <div class="desc" style="font-size:12px;color:var(--sub);margin-top:8px;line-height:1.6;">把本地歌曲打包成备份文件存到手机文件；换手机或更新版本后，用上面的「导入歌曲 / 备份」读回即可恢复。</div>
-      <div class="desc" style="font-size:12px;color:var(--warn,#ffb340);margin-top:8px;line-height:1.6;">提示：更新版本时请直接覆盖安装，不要删除旧 App；删除旧 App 会把本地歌曲一并清除。</div>
+      <div class="desc" style="font-size:12px;color:var(--sub);margin-top:6px;line-height:1.6;">备份文件可存到手机文件；更新版本请直接覆盖安装，不要删除旧 App。</div>
     </section>
 
     <section class="set-section">
@@ -899,6 +934,45 @@ iframe.miaoda-html-comment,iframe[id*="comment"],iframe[src*="comment.doubao"],
     <div class="dialog-foot">
       <button class="btn-ghost" id="nameCancel">取消</button>
       <button class="btn-primary" id="nameConfirm" disabled>确认</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 分享菜单：系统分享 / 复制链接 ===== -->
+<div class="mask" id="shareMask">
+  <div class="dialog">
+    <h3>分享这首歌</h3>
+    <div class="desc" id="shareDesc">歌名 - 歌手</div>
+    <div class="dialog-foot">
+      <button class="btn-ghost" id="shareCancel">取消</button>
+      <button class="btn-primary" id="shareSystem">系统分享</button>
+    </div>
+    <div class="dialog-foot" style="margin-top:8px;">
+      <button class="btn-primary" id="shareCopyLink" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:#fff;">复制链接</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 视频去水印面板 ===== -->
+<div class="mask" id="wmMask">
+  <div class="wm-panel">
+    <div class="wm-head">
+      <span class="t">视频去水印</span>
+      <button class="sheet-close" id="wmClose">×</button>
+    </div>
+    <div class="wm-body">
+      <div class="wm-link">
+        <input type="text" id="wmUrl" placeholder="粘贴抖音/小红书/快手分享链接" autocomplete="on" autocapitalize="off" spellcheck="false" />
+        <button id="wmParse">解析</button>
+      </div>
+      <div class="wm-openrow"><button id="wmOpen">复制本页链接 · 用浏览器打开</button></div>
+      <div class="wm-stage" id="wmStage">
+        <video id="wmVideo" playsinline loop muted></video>
+      </div>
+      <div class="wm-btns">
+        <button class="btn-primary" id="wmSave">保存视频</button>
+      </div>
+      <div class="wm-tip" id="wmStatus">粘贴分享链接，解析后直接保存无水印原片。</div>
     </div>
   </div>
 </div>
@@ -5194,22 +5268,179 @@ if(modeBtn) modeBtn.onclick = function(){
 renderMode();
 
 /* ============ 分享 ============ */
-$("shareBtn").onclick = async function(){
-  const name = npTitle.innerText;
-  const artist = npSub.innerText;
+/* ===== 分享菜单：系统分享 / 复制链接 ===== */
+const shareMask = $("shareMask");
+function shareLine(){ return npTitle.innerText + " - " + npSub.innerText; }
+function closeShare(){ shareMask.classList.remove("open"); }
+
+$("shareBtn").onclick = function(){
   if(!current){ toast("先放一首歌再分享"); return; }
-  const shareText = name + " - " + artist;
+  $("shareDesc").innerText = shareLine();
+  shareMask.classList.add("open");
+};
+$("shareCancel").onclick = closeShare;
+shareMask.addEventListener("click", function(e){ if(e.target === shareMask) closeShare(); });
+
+$("shareSystem").onclick = async function(){
+  const text = shareLine(), url = location.href;
+  closeShare();
   try{
     if(navigator.share){
-      await navigator.share({title: name, text: shareText, url: location.href});
+      await navigator.share({title: npTitle.innerText, text, url});
     }else if(navigator.clipboard){
-      await navigator.clipboard.writeText(shareText + " " + location.href);
+      await navigator.clipboard.writeText(text + " " + url);
       toast("已复制，去粘贴给朋友");
     }else{
       toast("这个浏览器不支持分享");
     }
   }catch(e){}
 };
+
+$("shareCopyLink").onclick = async function(){
+  const line = shareLine() + " " + location.href;
+  closeShare();
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(line);
+      showOk("链接已复制");
+    }else{
+      toast("长按复制：" + line);
+    }
+  }catch(e){ toast("复制失败，请长按地址复制"); }
+};
+
+/* ============ 视频去水印（本地处理，不上传） ============ */
+const wmMask = $("wmMask"), wmVideo = $("wmVideo");
+const wmState = { url:null, raw:null, saving:false };
+
+function wmSetStatus(msg){ const s=$("wmStatus"); if(s) s.innerText=msg; }
+
+$("wmBtn").onclick = function(){ wmMask.classList.add("open");
+  if(!wmState.url){
+    wmSetStatus("当前浏览器若限制粘贴链接，请用手机自带浏览器（Safari/Chrome）打开本页；粘贴视频分享链接后点「解析」。");
+  }
+};
+function wmReset(){
+  $("wmUrl").value = "";
+  wmState.raw = null; wmState.url = null;
+  wmVideo.pause(); wmVideo.removeAttribute("src"); wmVideo.load();
+  wmSetStatus("粘贴分享链接，解析后直接保存无水印原片。");
+}
+function wmClosePanel(){ wmMask.classList.remove("open"); wmReset(); }
+$("wmClose").onclick = wmClosePanel;
+wmMask.addEventListener("click", function(e){ if(e.target===wmMask) wmClosePanel(); });
+
+$("wmOpen").onclick = async function(){
+  const url = location.href;
+  let copied = false;
+  try{ if(navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(url); copied = true; } }catch(e){ copied = false; }
+  wmSetStatus(copied
+    ? "链接已复制：打开手机自带浏览器（Safari/Chrome），地址栏粘贴后打开，在那里再粘贴视频链接解析。"
+    : "请长按顶部地址栏复制本页链接，到手机自带浏览器打开。");
+  try{ window.open(url, "_blank"); }catch(e){}
+};
+
+/* 传统 paste 事件兜底：内置浏览器封掉 async Clipboard API 时，长按菜单粘贴仍可经 clipboardData 取值 */
+$("wmUrl").addEventListener("paste", function(e){
+  try{
+    const dt = e.clipboardData || window.clipboardData;
+    if(dt){
+      const t = (dt.getData ? dt.getData("text/plain") : "") || "";
+      if(t){ $("wmUrl").value = t.trim(); wmSetStatus("已粘贴链接，点「解析」"); }
+    }
+  }catch(err){}
+});
+
+/* 从整段分享口令里提取出链接（含中文描述/多余符号时兜底） */
+function wmExtractUrl(t){
+  if(!t) return "";
+  let m = t.match(/https?:\/\/[^\s，。、；“”‘’"'()]+/);
+  if(m) return m[0];
+  m = t.match(/(?:v\.douyin\.com|xhslink\.com|b23\.tv|gifshow\.com|kuaishou\.com|douyin\.com)\/[^\s，。、；“”‘'()]+/);
+  return m ? "https://" + m[0] : "";
+}
+
+/* 粘贴链接：后端代为解析出无水印直链，再经 /proxy 代理载入预览 */
+$("wmParse").onclick = async function(){
+  let txt = ($("wmUrl").value || "").trim();
+  if(txt){ const u = wmExtractUrl(txt); if(u) txt = u; }
+  if(!txt){
+    try{
+      if(navigator.clipboard && navigator.clipboard.readText){
+        const cb = (await navigator.clipboard.readText()).trim();
+        if(cb){ txt = cb; $("wmUrl").value = cb; }
+      }
+    }catch(e){}
+  }
+  if(!txt){ showOk("长按输入框选「粘贴」，或把链接粘贴进来"); return; }
+  const parseBtn = $("wmParse");
+  parseBtn.disabled = true; parseBtn.innerText = "解析中…";
+  wmSetStatus("解析中…");
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), 12000);
+  try{
+    const r = await fetch(RELAY + "/parse?u=" + encodeURIComponent(txt), { signal: ctrl.signal });
+    const j = await r.json();
+    if(!j.ok){ wmSetStatus(j.msg || "解析失败，请换个链接"); showOk(j.msg || "解析失败"); return; }
+    const proxied = RELAY + "/proxy?u=" + encodeURIComponent(j.url);
+    wmState.raw = j.url;
+    wmState.url = proxied;
+    wmVideo.src = proxied;
+    wmVideo.muted = true;
+    wmVideo.play().catch(function(){});
+    const left = (j.remaining != null) ? "（免费剩余 " + j.remaining + " 次）" : "";
+    const title = j.title ? " · " + String(j.title).slice(0, 18) : "";
+    wmSetStatus("已解析：" + (j.platform || "") + title + left);
+  }catch(e){
+    const timedOut = e && e.name === "AbortError";
+    wmSetStatus(timedOut ? "解析超时，请换个公开视频链接或稍后再试" : "解析服务连不上，稍后再试");
+    showOk(timedOut ? "解析超时" : "解析服务连不上");
+  }finally{
+    clearTimeout(timer);
+    parseBtn.disabled = false; parseBtn.innerText = "解析";
+  }
+};
+
+/* 保存：直接取解析出的无水印原片，保原声原画质，不做画面重编码 */
+$("wmSave").onclick = async function(){
+  if(!wmState.raw){ showOk("先粘贴链接解析出视频"); return; }
+  if(wmState.saving) return;
+  const btn = $("wmSave");
+  wmState.saving = true; btn.disabled = true; btn.innerText = "保存中…";
+  wmSetStatus("正在取视频，请保持本页在前台…");
+  let notVideo = false;
+  try{
+    const r = await fetch(RELAY + "/proxy?u=" + encodeURIComponent(wmState.raw), { credentials:"omit" });
+    if(!r.ok) throw new Error("http " + r.status);
+    const blob = await r.blob();
+    if(!blob || blob.size < 1000) throw new Error("空");
+    const ct = (r.headers.get("content-type") || "").toLowerCase();
+    const isVideo = ct.indexOf("video/") === 0 || /\.(mp4|mov|webm|3gp|m4v)(\?|$)/i.test(wmState.raw);
+    if(!isVideo){ notVideo = true; throw new Error("not video"); }
+    let ext = "mp4";
+    if(ct.indexOf("webm") > -1) ext = "webm";
+    else if(ct.indexOf("quicktime") > -1 || ct.indexOf("mov") > -1) ext = "mov";
+    else { const m = wmState.raw.match(/\.(mp4|mov|webm|3gp)(\?|$)/); if(m) ext = m[1]; }
+    const file = new File([blob], "去水印-" + Date.now() + "." + ext, { type: blob.type || ct || "video/mp4" });
+    wmSetStatus("已取出，约 " + (blob.size/1048576).toFixed(1) + " MB；在弹出的分享面板选「存储到文件」或「存到相册」。");
+    showOk("视频已取出，请在分享面板选择存到文件/相册");
+    let can = false;
+    try{ can = !!(navigator.canShare && navigator.canShare({ files:[file] })); }catch(e){}
+    if(can){ await navigator.share({ files:[file] }).catch(function(){}); }
+    else downloadOneFile(file);
+  }catch(e){
+    if(notVideo){
+      wmSetStatus("取到的是图片/封面，不是视频（该内容可能是图集或实况，无法保存为视频）");
+      showOk("这不是视频，可能是图集内容");
+    }else{
+      wmSetStatus("保存失败：视频取不下来，可换个链接重试");
+      showOk("保存失败，请稍后再试");
+    }
+  }finally{
+    wmState.saving = false; btn.disabled = false; btn.innerText = "保存视频";
+  }
+};
+
 
 /* ============ 歌词（逐句同步高亮） ============ */
 const lyricView = $("lyricView"), lyricBody = $("lyricBody"), lyricTitle = $("lyricTitle");
