@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # 由 GitHub 调度器每 30 分钟定时排队，不依赖本机常驻进程
+    - cron: '*/30 * * * *'
 
 concurrency:
   group: build-native
