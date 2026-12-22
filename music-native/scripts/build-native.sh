@@ -14,9 +14,11 @@ xcrun swiftc \
   -target arm64-apple-ios17.0 \
   -sdk "$SDK" \
   -framework SwiftUI \
+  -framework Combine \
   -framework AVFoundation \
   -framework Foundation \
   -framework UIKit \
+  -framework UniformTypeIdentifiers \
   -o "$APP/MusicNative" \
   Sources/MusicApp.swift \
   Sources/Models/Song.swift \

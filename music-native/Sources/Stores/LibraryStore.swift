@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 
 /// 本地歌曲库：音频存沙盒 Documents/library，元数据存 library.json。
 /// 重开 App 从文件目录读，不依赖 WebView 存储。

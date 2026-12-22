@@ -1,8 +1,7 @@
 name: build-ios-shell
 
 on:
-  push:
-    branches: [main]
+  # 套壳版暂不自动排队，避免与纯原生播放器争抢 Mac 容量；需要时手动触发。
   workflow_dispatch:
 
 concurrency:
